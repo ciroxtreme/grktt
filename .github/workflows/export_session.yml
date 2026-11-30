@@ -1,0 +1,21 @@
+name: Export Grok Session
+on: [workflow_dispatch]
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Export
+        env:
+          GROK_SESSION_JSON: ${{ secrets.GROK_SESSION_JSON }}
+        run: |
+          mkdir -p out
+          if [[ "$GROK_SESSION_JSON" == GZB64:* ]]; then
+            printf '%s' "${GROK_SESSION_JSON#GZB64:}" | base64 -d | gunzip > out/session_grok.json
+          else
+            printf '%s' "$GROK_SESSION_JSON" > out/session_grok.json
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grok-session
+          path: out/session_grok.json
+          retention-days: 1
